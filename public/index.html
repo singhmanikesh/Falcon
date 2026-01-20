@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Falcon Recon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Screenshot Modal -->
+  <div id="image-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <img id="modal-image" />
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="falcon-icon" viewBox="0 0 24 24">
+        <path d="M21 3c-6 1-10 4-12 7l-6 3 3 1 1 3 3-2c3-2 6-6 7-12z"/>
+      </svg>
+      <span class="brand-text">Falcon</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="input-box">
+      <textarea id="urls" placeholder="Paste targets (one per line)"></textarea>
+      <button id="start">Start Scan</button>
+    </section>
+
+    <section id="results" class="results-grid"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
