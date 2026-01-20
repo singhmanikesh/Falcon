@@ -3,12 +3,21 @@ const resultsDiv = document.getElementById('results');
 // SSE
 const eventSource = new EventSource('/events');
 
+const emailEnabled = document.getElementById('email-enabled');
+const emailAddress = document.getElementById('email-address');
+
+emailEnabled.addEventListener('change', () => {
+  emailAddress.disabled = !emailEnabled.checked;
+});
+
+
 function badgeClass(status) {
   if (status === 200) return 'ok';
   if (status === 301 || status === 302) return 'redirect';
   if (status === 401 || status === 403) return 'auth';
   return 'error';
 }
+
 
 // ----- MODAL SETUP -----
 const modal = document.getElementById('image-modal');
@@ -66,6 +75,13 @@ document.getElementById('start').onclick = async () => {
   await fetch('/scan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ urls })
+    body: JSON.stringify({
+  urls,
+  email: {
+    enabled: emailEnabled.checked,
+    address: emailAddress.value
+  }
+})
+
   });
 };

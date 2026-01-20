@@ -4,6 +4,9 @@ const { chromium } = require('playwright');
 
 const { Queue } = require('./engine/queue');
 const { capture } = require('./engine/screenshot');
+require('dotenv').config();
+const { sendScanCompletedMail } = require('./engine/mailer');
+
 
 const app = express();
 const PORT = 3000;
@@ -48,7 +51,18 @@ let browser, context;
 
 app.post('/scan', async (req, res) => {
   const urls = req.body.urls || [];
+  const email = req.body.email;
+
   res.json({ started: true });
+
+  let remaining = urls.length;
+  let stats = {
+    total: urls.length,
+    success: 0,
+    errors: 0
+  };
+
+  if (remaining === 0) return;
 
   for (const raw of urls) {
     const host = raw
@@ -57,24 +71,28 @@ app.post('/scan', async (req, res) => {
 
     queue.run(async () => {
       const page = await context.newPage();
+
       try {
         const result = await capture(page, host);
 
-        if (!result.ok) {
-          sendEvent({
-            url: host,
-            status: 'ERROR',
-            title: result.error
-          });
-        } else {
+        if (result.ok) {
+          stats.success++;
           sendEvent({
             url: result.finalURL,
             status: result.status,
             title: result.title,
             screenshot: result.screenshot
           });
+        } else {
+          stats.errors++;
+          sendEvent({
+            url: host,
+            status: 'ERROR',
+            title: result.error
+          });
         }
       } catch {
+        stats.errors++;
         sendEvent({
           url: host,
           status: 'ERROR',
@@ -82,10 +100,27 @@ app.post('/scan', async (req, res) => {
         });
       } finally {
         await page.close();
+        remaining--;
+
+        // ✅ SEND EMAIL ONCE (NON-BLOCKING)
+        if (
+          remaining === 0 &&
+          email?.enabled &&
+          email?.address
+        ) {
+          sendScanCompletedMail({
+            to: email.address,
+            stats
+          }).catch(err =>
+            console.error('Email error:', err)
+          );
+        }
       }
     });
   }
 });
+
+
 
 app.listen(PORT, () => {
   console.log(`🚀 Falcon running at http://localhost:${PORT}`);
