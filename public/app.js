@@ -26,6 +26,10 @@ document.addEventListener('click', (e) => {
     modalImage.src = e.target.src;
     modal.classList.remove('hidden');
   }
+  if (resultsDiv.children.length > 0) {
+  document.getElementById('empty').style.display = 'none';
+}
+
 });
 
 // ----- SSE RESULTS -----
