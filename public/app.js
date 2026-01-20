@@ -14,7 +14,7 @@ function badgeClass(status) {
 const modal = document.getElementById('image-modal');
 const modalImage = document.getElementById('modal-image');
 
-// Close modal on click
+// Close modal on clicks
 modal.addEventListener('click', () => {
   modal.classList.add('hidden');
   modalImage.src = '';
